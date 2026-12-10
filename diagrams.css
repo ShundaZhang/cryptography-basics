@@ -60,3 +60,19 @@
     .aes-round-grid { grid-template-columns: 1fr; }
 }
 .wiki-image { display: block; }
+
+/* Hash structures: proportional states and compact, fully scalable tree. */
+.hash-state-bar{display:grid;grid-template-columns:var(--state-columns);min-height:44px;overflow:hidden;border:1px solid #9baeb7;border-radius:8px;margin:14px 0 10px;text-align:center;font:700 clamp(11px,2.5vw,15px)/44px ui-monospace,monospace}
+.hash-state-bar span{min-width:0;white-space:nowrap;color:#18384b}
+.hash-state-bar .digest,.hash-state-key .digest{background:#99cbdf}
+.hash-state-bar .rate,.hash-state-key .rate{background:#dceef4}
+.hash-state-bar .capacity,.hash-state-key .capacity{background:#f4d4a4;color:#402e15}
+.hash-state-key{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0;padding:0;list-style:none;font-size:14px;color:#21384b}
+.hash-state-key li{list-style:none;display:flex;align-items:baseline;gap:6px;min-width:0}
+.hash-state-key li span{flex:0 0 11px;height:11px;margin-top:5px;border:1px solid #73848f;border-radius:2px}
+.hash-tree{display:block;width:100%;max-width:680px;height:auto;margin-inline:auto}
+.hash-tree-edge{fill:none;stroke:#6d8590;stroke-width:2.4}
+.hash-tree-node rect{fill:#fff;stroke:#8ca1ab;stroke-width:1.8}
+.hash-tree-node.active rect{fill:#dceef4;stroke:#377d9c}
+.hash-tree-node.proof rect{fill:#f4d4a4;stroke:#956b2c}
+.hash-tree-node text,.hash-tree-leaf{fill:#18384b;text-anchor:middle;font:700 23px system-ui,sans-serif;dominant-baseline:middle}
