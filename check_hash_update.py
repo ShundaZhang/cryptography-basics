@@ -41,13 +41,32 @@ for name,doc in pages.items():
         assert (root/file).is_file(),(name,link)
         if parsed.fragment and file in pages:
             assert unquote(parsed.fragment) in pages[file].ids,(name,link)
+safe_svg_nodes={'svg','defs','marker','path','rect','text','g'}
+assets={'hash-layers','md-compression-vs-permutation','sponge-rate-capacity','sponge-absorb-squeeze','sponge-visible-state','dh-flow','kem-flow','key-transport-flow'}
+for name in assets:
+    file=root/'assets'/'discussion'/(name+'.svg')
+    svg=ET.fromstring(file.read_bytes())
+    assert svg.attrib['viewBox']
+    for el in svg.iter():
+        assert el.tag.rsplit('}',1)[-1] in safe_svg_nodes
+        for k,v in el.attrib.items():
+            assert not k.lower().startswith('on') and 'href' not in k.lower()
+            assert 'url(' not in v or re.fullmatch(r'url\(#[\w-]+\)',v),(file,k,v)
+print('PASS eight original assets are script-free, self-contained SVG')
 ids=('hash-layers','merkle-damgard','sponge','xof','hash-boundaries','merkle-tree','hash-families','mac','kdf')
 new_figures=['hash-structure-map','hash-md-chain','hash-sponge-state','hash-sponge-flow','hash-output-state','hash-ct-tree']
 for suffix in ('','.zh'):
     guide=pages[f'hashes{suffix}.html']
     assert set(ids)<=set(guide.ids),guide.ids
     assert [a for a in guide.figures if a in new_figures]==new_figures
-    assert 'kem-twoparty' in pages[f'public-key{suffix}.html'].figures
+    pub=pages[f'public-key{suffix}.html']
+    assert 'kem-twoparty' in pub.figures
+    files=[u for u in guide.links+pub.links if u.startswith('assets/discussion/')]
+    assert len(files)==16
+    for name in assets:
+        path=f'assets/discussion/{name}.svg'
+        digest=sha256((root/path).read_bytes()).hexdigest()[:12]
+        assert files.count(path+'?v='+digest)==2
     assert f'hashes{suffix}.html#merkle-damgard' in pages[f'index{suffix}.html'].links
     assert 'hash-designs' in pages[f'sources{suffix}.html'].ids
     body=(root/guide.name).read_text()
@@ -57,7 +76,7 @@ for suffix in ('','.zh'):
     for rect in svg.findall('.//rect'):
         x,y,w,h=[int(rect.attrib[k]) for k in ('x','y','width','height')]
         assert 0<=x<x+w<=width and 0<=y<y+h<=height
-    print(f'PASS {guide.name}: MD, sponge, XOF and tree anchors; six new hash figures; learning links and SVG bounds')
+    print(f'PASS {guide.name}: MD, sponge, XOF and tree anchors; six hash teaching figures; learning links and SVG bounds')
 
 data=b'A'*80
 padded=data+b'\x80'+bytes(39)+(640).to_bytes(8,'big')

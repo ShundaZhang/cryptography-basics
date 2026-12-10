@@ -41,3 +41,12 @@ private chat transcript or private link embedded.
 
 Run `python3 -B check_hash_update.py` for page/link checks, the SHAKE output
 and padding examples, ordered Merkle proof, SVG bounds and rebuild parity.
+
+### Original discussion artwork
+
+Eight drawings have been replaced or expanded with the original, unchanged
+SVGs from the discussions. English captions explain the Chinese-label
+originals. The MD page uses the discussion's SHA-256 compression comparison
+and retains the two-block worked example; the full multi-block original
+was not exportable. The separate Merkle proof keeps its labelled site figure
+until the original is supplied. See [asset notes](assets/discussion/README.md).
