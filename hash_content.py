@@ -27,9 +27,8 @@ def originals(lang, *assets):
         data=(Path(__file__).resolve().parent/ref).read_bytes()
         _,_,w,h=ET.fromstring(data).attrib['viewBox'].split()
         href=f'{ref}?v={sha256(data).hexdigest()[:12]}'
-        full='Open original SVG' if lang=='en' else '查看 SVG 原图'
-        detail='Original labels in Chinese; English explanation below.' if lang=='en' else '保留对话原版图示'
-        cards.append(f'<div class="chat-original-item"><a href="{href}" target="_blank" rel="noopener" aria-label="{full} · {escape(title)}"><img src="{href}" width="{w}" height="{h}" alt="{escape(description)}" loading="lazy" decoding="async"></a><p><strong>{escape(title)}</strong><br>{escape(description)}</p><small>{detail}</small></div>')
+        full='Open full SVG' if lang=='en' else '查看完整 SVG'
+        cards.append(f'<div class="chat-original-item"><a href="{href}" target="_blank" rel="noopener" aria-label="{full} · {escape(title)}"><img src="{href}" width="{w}" height="{h}" alt="{escape(description)}" loading="lazy" decoding="async"></a><p><strong>{escape(title)}</strong><br>{escape(description)}</p></div>')
     selector=' chat-original-many' if len(cards)>1 else ''
     return '<div class="chat-original-grid'+selector+'">'+''.join(cards)+'</div>'
 
@@ -52,8 +51,8 @@ def ct_figure(t,fig):
         svg+=f'<text class="hash-tree-leaf" x="{x}" y="224">{letter}</text>'
     svg+='</svg>'
     return fig('hash-ct-tree',t('Four records; prove only that B is included','四条记录，只证明 B 在其中'),svg,t(
-      'Site fallback while the original interactive figure is unavailable. Blue nodes are recomputed from B, and the amber pair (L_A, V) is the proof. The root must already be trusted.',
-      '原对话中的互动图暂无法导出，此处保留本站算例图。蓝色节点从 B 出发重算，橙色的 (L_A, V) 是证明；根必须事先可信。'),'ct-tree')
+      'Blue nodes are recomputed from B, and the amber pair (L_A, V) is the proof. The root must already be trusted.',
+      '蓝色节点从 B 出发重算，橙色的 (L_A, V) 是证明；根必须事先可信。'),'ct-tree')
 
 def add_hash_lessons(lang, sources, add, p, math, code, table, note):
     t=lambda en,zh:zh if lang=='zh' else en
@@ -66,7 +65,7 @@ def add_hash_lessons(lang, sources, add, p, math, code, table, note):
         originals(lang,('hash-layers',t('Hash design layers','杂凑的层次'),
           t('XOR, rotate and addition sit below the compression or permutation engine; families such as SHA-2 and SHA-3 sit above it, and applications include TLS, TPM and PQC. A Merkle tree is a separate way of organizing records.',
             '异或、旋转和加法在最底层，向上是压缩或置换、算法族以及 TLS、TPM、PQC 等应用。Merkle 树是另一层面的数据组织方式。'))),
-        t('Original SVG from the discussion “Hash families and structures”.','ChatGPT「总结哈希结构家族」讨论原图。'),'book')
+        t('The layers of a hash design answer different questions.','不同层次回答的是不同问题。'),'book')
       +p(t('Think of compression as combining a fixed-size message block and chaining value into a new chaining value. A permutation instead rearranges a fixed-width state bijectively; any length reduction belongs to the outer sponge interface, not to its permutation.',
            '压缩函数把固定大小的消息块和链值合成新的链值。置换则是固定宽度状态上的双射；如果最终输出变短，那是外层海绵接口的选择，不是置换把状态压小了。')),
       ['book','sha2','sha3','keccak','ct-tree'])
@@ -77,8 +76,8 @@ def add_hash_lessons(lang, sources, add, p, math, code, table, note):
         originals(lang,('md-compression-vs-permutation',t('SHA-256 compression and Keccak permutation','SHA-256 压缩与 Keccak 置换'),
           t('SHA-256 combines the previous 256-bit chaining value and a 512-bit block into a new 256-bit chaining value. Keccak permutes the full 1,600-bit state after message XOR.',
             'SHA-256 把旧的 256 位链值与 512 位分组压缩成新的 256 位链值；Keccak 在异或输入后，对整个 1,600 位状态置换。'))),
-        t('Original SVG from “Hash families and structures”. The upper panel is one compression call, not the whole MD chain. In the two-block example below, h₁ feeds the second call.',
-          'ChatGPT「总结哈希结构家族」讨论原图。上半图只画一次压缩，不是整条 MD 链；下方两块算例中，第一轮输出 h₁ 接到第二次压缩。'),'sha2')
+        t('The upper panel is one compression call, not the whole MD chain. In the two-block example below, h₁ feeds the second call.',
+          '上半图只画一次压缩，不是整条 MD 链；下方两块算例中，第一轮输出 h₁ 接到第二次压缩。'),'sha2')
       +math('SHA-256 · 80 byte input = 640 bits\nM₀ = first 64 bytes\nM₁ = last 16 bytes ∥ 80(hex) ∥ 39 zero bytes ∥ uint64_be(640)\n16 + 1 + 39 + 8 = 64 bytes')
       +p(t('The hexadecimal byte 80 begins the “1 then zeros” padding for a byte-aligned input. The final eight bytes encode the original bit length, not the padded length. Internally, each compression call runs 64 SHA-256 rounds; two message blocks mean two calls, not a 128-round variant.',
            '对于字节对齐输入，十六进制字节 80 开始“1 后接若干 0”的填充；末尾八字节记录原消息的位长度，而不是填充后的长度。SHA-256 每调用一次压缩函数执行 64 轮；两个消息块是调用两次，不是所谓 128 轮 SHA-256。'),
@@ -93,14 +92,14 @@ def add_hash_lessons(lang, sources, add, p, math, code, table, note):
         originals(lang,('sponge-rate-capacity',t('Rate and capacity','速率与容量'),
           t('Input and output touch only the 1,088-bit rate. The 512-bit capacity participates in the permutation but is not directly read or written by the interface.',
             '输入输出只接触 1,088 位 rate；512 位 capacity 参与置换，但不由接口直接读写。'))),
-        t('Original SVG from “Sponge construction”. SHA3-256 and SHAKE256 share these dimensions but have different domain suffixes.',
-          'ChatGPT「解释海绵结构」讨论原图。SHA3-256 与 SHAKE256 的状态分区相同，域后缀不同。'),'sha3')
+        t('SHA3-256 and SHAKE256 share these dimensions but have different domain suffixes.',
+          'SHA3-256 与 SHAKE256 的状态分区相同，域后缀不同。'),'sha3')
       +fig('hash-sponge-flow',t('Absorb input, mix the whole state, squeeze output','吸收输入、混合完整状态、挤出输出'),
         originals(lang,('sponge-absorb-squeeze',t('From message to hash or XOF','从消息到摘要或 XOF'),
           t('During absorption, XOR each padded block into rate and permute the full state. After the final absorption, read rate; if more output is needed, permute again without adding input.',
             '吸收时把每块输入异或进 rate 后置换全状态；最后一块吸收后读取 rate。如需更多输出，不加入新输入，继续置换并读取。'))),
-        t('Original SVG from “Sponge construction”. A fixed-output SHA-3 hash stops at its specified digest size; SHAKE is an XOF.',
-          'ChatGPT「解释海绵结构」讨论原图。定长 SHA-3 到规定长度即停；SHAKE 才是 XOF。'),'keccak')
+        t('A fixed-output SHA-3 hash stops at its specified digest size; SHAKE is an XOF.',
+          '定长 SHA-3 到规定长度即停；SHAKE 才是 XOF。'),'keccak')
       +math('S starts at 0^(r+c)\nAbsorb each padded block Pᵢ:   S ← f(S ⊕ (Pᵢ ∥ 0^c))\nSqueeze:   read first r bits of S; if more are needed, set S ← f(S) and repeat')
       +p(t('Worked input example: SHA3-256 absorbs a 200-byte message in two 136-byte blocks. The first block is all message; the second consists of 64 message bytes, the delimited suffix byte 0x06, 70 zero bytes and a final 0x80. After those two permutations it takes 32 bytes from rate; it does not need a third permutation to produce that digest.',
            '吸收算例：SHA3-256 处理 200 字节消息时，要吸收两个 136 字节分组。第一组全是原消息；第二组含 64 字节原消息、一个域后缀字节 0x06、70 个零字节及末尾 0x80。两次置换后，从 rate 直接取 32 字节摘要，不用第三次置换。'),
@@ -124,8 +123,8 @@ def add_hash_lessons(lang, sources, add, p, math, code, table, note):
         originals(lang,('sponge-visible-state',t('Visible digest versus the rest of the state','公开摘要与未返回的状态'),
           t('The SHA3-256 digest includes 256 rate bits. The other 832 rate bits and 512 capacity bits are not directly returned.',
             'SHA3-256 摘要取 rate 中的 256 位，其余 832 位 rate 与 512 位 capacity 不返回。'))),
-        t('Original SVG from “Sponge construction”. The figure is schematic. The number of bits not returned is not a security-strength estimate.',
-          'ChatGPT「解释海绵结构」讨论原图，区域为示意，并非按比例。未输出位数不是安全强度。'),'sha3')
+        t('The figure is schematic. The number of bits not returned is not a security-strength estimate.',
+          '各区域为示意，并非按比例。未输出位数不是安全强度。'),'sha3')
       +p(t('A SHA-256 digest gives the final chaining value of the padded message. This is why a simple secret-prefix digest such as SHA-256(key ∥ message) is not a safe MAC design. SHA3-256 does not publish a state from which the same continuation argument follows. Do not invent a secret-prefix MAC for either family; use a specified keyed construction such as HMAC or KMAC.',
            'SHA-256 摘要就是填充后最终的链值，所以 SHA-256(key ∥ message) 这种朴素的密钥前缀摘要不是安全的 MAC 设计。SHA3-256 并不公开能用同一论证继续运算的完整状态。两类都不要自创密钥前缀 MAC，应使用规定的带密钥构造，如 HMAC 或 KMAC。'),
          t('The 1,344 bits not returned by SHA3-256 are not “1,344 bits of security.” Output length, idealized capacity bounds, the concrete permutation and the attack goal all matter. As an ideal classical comparison, a 256-bit digest has collision work around 2¹²⁸ and preimage work around 2²⁵⁶; neither describes AES key size or proves security for every usage. Compare full algorithms under the same goal, not SHA-256’s 64 compression rounds to Keccak’s 24 permutation rounds.',
@@ -170,8 +169,8 @@ def add_kem_lesson(lang, sources, add, p, table):
                                     'Alice 先生成密钥对；Bob 用 Alice 的公钥封装，只发密文 C；Alice 解封恢复 K。')),
         ('key-transport-flow',t('Public-key transport','公钥密钥传输'),t('Bob chooses K first and encrypts it under Alice’s public key. Here K is the plaintext input rather than an encapsulation output.',
                                     'Bob 先选择 K，再用 Alice 的公钥加密。这里 K 是加密的明文输入，不是封装输出。'))),
-      t('Three original SVGs from “Key encapsulation and exchange”. These are primitive flows, not complete authenticated protocols.',
-        'ChatGPT「密钥封装与交换概念」三张原图。图示是原语流程，不是完整认证协议。'),'kem-use')
+      t('These are primitive flows, not complete authenticated protocols.',
+        '图示是原语流程，不是完整认证协议。'),'kem-use')
     add('kem-vs-dh',t('KEM and DH are both ways to establish a shared secret','KEM 和 DH 都能建立共享秘密'),
       t('Compare what crosses the wire and whether the primitive encapsulates or accepts an existing message.',
         '比较线路上传输了什么，以及原语是封装共享秘密还是接受已有消息。'),
