@@ -2,6 +2,7 @@
 from html import escape
 from aes_content import mode_details, original_figure, round_steps
 from hash_content import HASH_SOURCES, add_hash_lessons, add_kem_lesson
+from ecc_content import ECC_SOURCES, add_ecc
 
 PAGES=('index','foundations','symmetric','public-key','hashes','randomness','theory','history','tls','spdm','applied','future','labs','sources')
 NAV={'en':('Overview','Foundations','Symmetric','Public key & signatures','Hash / MAC / KDF','Randomness','Theory','History','TLS','SPDM','Applied crypto','Future','Labs','Sources'),
@@ -53,6 +54,7 @@ SOURCES={
 }
 
 SOURCES.update(HASH_SOURCES)
+SOURCES.update(ECC_SOURCES)
 
 def p(*items):return ''.join(f'<p>{x}</p>' for x in items)
 def code(s):return '<pre><code>'+escape(s)+'</code></pre>'
@@ -150,6 +152,7 @@ Ciphertext     3ad77bb40d7a3660a89ecaf32466ef97'''),['aes','aes-example'])
         ])+p(t('RSA-OAEP is an encryption scheme; RSA-PSS is a signature scheme. Raw modular exponentiation is neither a safe message cipher nor a complete signature scheme. X25519 is for DH; Ed25519 is for signatures, despite both using related curve mathematics.','RSA-OAEP 是加密方案；RSA-PSS 是签名方案。原始模幂既不是安全消息加密，也不是完整签名方案。X25519 用于 DH，Ed25519 用于签名，尽管两者的曲线数学相关。')),['rsa','x25519','eddsa'],'public-roles')
         add('agreement',t('Understand agreement with a tiny worked example','用一个小例子理解协商'),t('The numbers below are deliberately insecure teaching values.','以下数字故意很小，只用于教学。'),math('p = 23, g = 5\nAlice: a = 6, A = g^a mod p = 8\nBob:   b = 15, B = g^b mod p = 19\nAlice: B^a mod p = 2\nBob:   A^b mod p = 2')+p(t('Real DH uses vetted groups and validates public inputs as required. Bare DH does not authenticate the peer: an active intermediary can negotiate a different secret with each side. Authenticate the exchange and bind roles and transcript. Ephemeral agreement can provide forward secrecy against later long-term-key compromise, under the protocol’s assumptions.','真实 DH 使用经过审查的群，并按要求校验公开输入。裸 DH 不认证对端：主动中间人可与双方分别协商秘密。应认证协商过程，并绑定角色和转录。临时密钥协商可在协议假设下，抵御之后长期密钥泄漏对历史会话的影响。')),['dh-paper','x25519','tls'])
         add_kem_lesson(lang,SOURCES,add,p,table)
+        add_ecc(lang,add,p,math,table)
         add('signatures',t('Signing depends on encoding, nonce handling and identity','签名依赖编码、Nonce 处理与身份'),t('ECDSA, EdDSA and RSA-PSS are schemes with specific rules.','ECDSA、EdDSA 与 RSA-PSS 都有各自规则。'),p(t('ECDSA requires secure per-message scalar generation: reused or biased values can expose the private key. Deterministic generation is one specified approach, not permission to invent a nonce rule. EdDSA uses its own deterministic design; hash/prehash/context variants must match exactly. Sign a specified representation with domain separation; verify with an authenticated key and appropriate algorithm constraints.','ECDSA 要求安全地产生每条消息的标量；复用或偏置可泄漏私钥。确定性生成是一种规定好的方案，不意味着可以自创 Nonce 规则。EdDSA 有自己的确定性设计；Hash、prehash、context 变体必须严格匹配。签署规定的表示并进行域分离，使用经过认证的公钥及算法约束验证。'))+note(t('A signature is not “private-key encryption”','签名不是“用私钥加密”'),t('Verification authenticates the signed bytes under a key. Confidentiality, certificate trust, authorization and replay checks are distinct.','验签认证的是某个密钥下的签署字节。机密性、证书信任、授权和重放检查是不同问题。')),['eddsa','rsa','book'])
         add('pki',t('A public key needs a trust path','公钥需要信任路径'),t('Certificates connect names and keys through a policy-controlled trust chain.','证书通过受策略约束的信任链连接名称和密钥。'),p(t('A certificate chain is not accepted merely because every signature is mathematically valid. Check the selected trust anchor, constraints, validity, intended usage, algorithm policy and revocation handling; TLS also checks the intended service name. Pinning and raw keys use different enrollment and rotation models. Losing trust-store control can defeat otherwise correct cryptography.','证书链不能仅因各个签名数学有效就被接受。应检查选定信任锚、约束、有效期、用途、算法策略和撤销处理；TLS 还需核对预期服务名。Pinning 与原始公钥采用不同的登记和轮换模型。失去信任库控制可破坏原本正确的密码机制。')),['tls','keymgmt'])
     elif page=='hashes':

@@ -44,6 +44,8 @@ def shell(lang, page, body):
     reviewed = ('Reviewed 21 Nov 2026 · EN / 中文', '复核于 2026 年 11 月 21 日 · EN / 中文') if page in ('foundations', 'theory') else ('Reviewed 30 Sep 2026 · EN / 中文', '复核于 2026 年 9 月 30 日 · EN / 中文')
     if page in ('hashes','public-key'):
         reviewed = ('Section update · 10 Dec 2026 · EN / 中文','专题更新 · 2026 年 12 月 10 日 · EN / 中文')
+    if page=='public-key':
+        reviewed = ('ECC section update · 12 Dec 2026 · EN / 中文','椭圆曲线章节更新 · 2026 年 12 月 12 日 · EN / 中文')
     diagrams_url = 'diagrams.css?v=' + sha256((ROOT/'diagrams.css').read_bytes()).hexdigest()[:12] if page in ('hashes','public-key') else 'diagrams.css'
     prevnext = ''
     if page != 'index':
