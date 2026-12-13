@@ -1,5 +1,6 @@
 """Prime-field curve parameters and models, with a finite-field teaching example."""
 from diagram_core import arrow, flow, frame, node
+from ecc_reference import EXTRA_SOURCES
 
 NIST='https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf'
 ECC_SOURCES={
@@ -8,6 +9,7 @@ ECC_SOURCES={
  'ecc-dss':('FIPS 186-5: ECDSA and EdDSA','FIPS 186-5：ECDSA 和 EdDSA','https://csrc.nist.gov/pubs/fips/186-5/final','NIST / DIGITAL SIGNATURES'),
  'ecc-brainpool':('RFC 5639: Brainpool curves','RFC 5639：Brainpool 曲线','https://www.rfc-editor.org/rfc/rfc5639.html#section-3.7','INFORMATIONAL RFC'),
 }
+ECC_SOURCES.update(EXTRA_SOURCES)
 
 def toy_points():
     return [(x,y) for x in range(17) for y in range(17) if (y*y-x**3-2*x-2)%17==0]
@@ -34,6 +36,24 @@ def toy_diagram(lang,t):
 
 def add_ecc(lang,add,p,math,table):
     t=lambda en,zh:zh if lang=='zh' else en
+    basics=p(t('ECC starts with a group of points satisfying an equation. The usual short Weierstrass model over a prime field p > 3 has points (x,y) with y²=x³+ax+b mod p, plus O, the identity. The curve must be nonsingular. The addition rule maps two points back to a point on the same curve; this is not coordinate-wise addition.',
+                'ECC 从一组满足方程的点出发。在 p > 3 的素数域，常见的短 Weierstrass 形式是 y²=x³+ax+b (mod p)，再加上作为单位元的无穷远点 O；曲线必须无奇点。点加会得到同一曲线上的点，但不是分别相加 x、y 坐标。'))
+    basics+=table([t('Operation','操作'),t('How to read it','怎样理解'),t('On this toy curve','在本页玩具曲线上的例子')],[
+        (t('Identity and inverse','单位元与逆元'),t('O+P=P; negate y modulo p to get −P.','O+P=P；将纵坐标取反并模 p，得到 −P。'),'G=(5,1), −G=(5,16), G+(−G)=O'),
+        (t('Point doubling','倍点'),t('Add a point to itself using the tangent slope.','用切线的斜率把一个点与自身相加。'),'[2]G=(6,3)'),
+        (t('Point addition','点加'),t('For distinct x coordinates use the secant slope.','横坐标不同时，用连接两点的直线斜率。'),'G+[2]G=(10,6)'),
+        (t('Scalar multiplication','标量乘法'),t('[d]G is repeated point addition, not multiplication of x and y by d.','[d]G 是重复点加，不是把 x 与 y 分别乘 d。'),'[7]G=[4]G+[2]G+G=(0,6)')])
+    basics+=math('For G=(5,1), p=17, a=2:\nλ = (3·5²+2)·(2·1)⁻¹ ≡ 13 (mod 17)\nx([2]G) ≡ λ²−2·5 ≡ 6\ny([2]G) ≡ λ(5−6)−1 ≡ 3')
+    basics+=p(t('The inverse here is modular: 2⁻¹=9 mod 17. For distinct x coordinates replace the slope by (y₂−y₁)·(x₂−x₁)⁻¹. Opposite points instead add to O, including doubling when y=0. The worked example is mathematical, not an implementation recipe.',
+                '这里求的是模逆，例如模 17 下 2⁻¹=9。若两点的横坐标不同，斜率换成 (y₂−y₁)·(x₂−x₁)⁻¹。若两点互为逆元，则相加为 O；y=0 的点倍点也是这种情况。这里只用于手算，不是实现代码。'))
+    basics+=frame(lang,'viz-ecc-direction',t('The forward operation is easy; the reverse is ECDLP','正向好算，反向是椭圆曲线离散对数'),
+        flow([node(t('Private scalar d','私钥标量 d'),t('Choose a valid scalar for the scheme','按方案选取有效标量')),arrow(t('compute','计算')),
+              node('Q=[d]G',t('Public point from scalar multiplication','标量乘法得到公钥点'),'accent'),arrow(t('reverse?','反推？')),
+              node(t('Given G and Q, recover d','给 G 与 Q，求 d'),t('Easy to try on the tiny example; designed to be hard in real groups.','玩具群可以试出来，真实组需要让反向问题足够难。'))]),
+        t('The security problem is the elliptic-curve discrete logarithm problem. These group operations are shared by many schemes; the equation alone does not define key encoding, key agreement or signature verification.',
+          '反向问题叫椭圆曲线离散对数。很多方案共用这类点运算，但曲线方程本身并未规定密钥如何编码、如何协商或如何验签。'),NIST,'SP 800-186 · §3')
+    add('ecc-basics',t('What is ECC? Start at points and scalar multiplication','什么是 ECC？从点、点加与标量乘法开始'),
+        t('Use one small curve for the definitions and the calculation.','用同一条小曲线理解定义和计算。'),basics,['ecc-domain','ecc-sec1'])
     body=p(t('For a short Weierstrass curve over a prime field, read (p, a, b, G, n, h) as two layers. p defines the field; a and b define the equation. G is a base point, n is its order, and h tells how many times that subgroup fits into the whole group.',
              '读素数域短 Weierstrass 曲线的 (p, a, b, G, n, h)，可以分成两层：p 定义坐标域，a、b 定义方程；G 是基点，n 是基点的阶，h 是整个群大小与子群阶的比。'))
     body+=math('y² ≡ x³ + ax + b (mod p)\nord(G) = n:  [n]G = O,   #(E(Fₚ)) = h·n')
