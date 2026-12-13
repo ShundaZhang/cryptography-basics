@@ -77,3 +77,14 @@
 .hash-tree-node.active rect{fill:#dceef4;stroke:#377d9c}
 .hash-tree-node.proof rect{fill:#f4d4a4;stroke:#956b2c}
 .hash-tree-node text,.hash-tree-leaf{fill:#18384b;text-anchor:middle;font:700 23px system-ui,sans-serif;dominant-baseline:middle}
+
+/* Keep each teaching figure readable without making the page scroll sideways. */
+.lesson-art-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:1.3rem 0}
+.lesson-art-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson-art{margin:0;scroll-margin-top:9rem;min-width:0;border:1px solid #a9bacb;border-radius:1rem;padding:clamp(.65rem,2.2vw,1.15rem);background:#f8fafc;color:#142535}
+.lesson-art>a{display:block;width:100%;min-width:0;color:inherit}
+.lesson-art img{display:block;width:min(100%,250px);height:auto;margin:.35rem auto 1rem}
+.lesson-art img[width="340"]{width:min(100%, 510px)}
+.lesson-art figcaption{color:#24394d;font-size:.94rem;line-height:1.6}
+.lesson-art figcaption p{margin:.3rem 0 0;color:inherit;font-size:inherit}
+@media(max-width:640px){.lesson-art-pair{grid-template-columns:minmax(0,1fr)}}

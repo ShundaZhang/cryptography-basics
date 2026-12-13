@@ -46,7 +46,7 @@ def shell(lang, page, body):
         reviewed = ('Section update · 10 Dec 2026 · EN / 中文','专题更新 · 2026 年 12 月 10 日 · EN / 中文')
     if page=='public-key':
         reviewed = ('ECC parameters update · 13 Dec 2026 · EN / 中文','椭圆曲线参数更新 · 2026 年 12 月 13 日 · EN / 中文')
-    diagrams_url = 'diagrams.css?v=' + sha256((ROOT/'diagrams.css').read_bytes()).hexdigest()[:12] if page in ('hashes','public-key') else 'diagrams.css'
+    diagrams_url = 'diagrams.css?v=' + sha256((ROOT/'diagrams.css').read_bytes()).hexdigest()[:12] if page in ('hashes','public-key','symmetric') else 'diagrams.css'
     prevnext = ''
     if page != 'index':
         idx=PAGES.index(page)

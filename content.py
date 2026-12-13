@@ -4,6 +4,7 @@ from aes_content import mode_details, original_figure, round_steps
 from hash_content import HASH_SOURCES, add_hash_lessons, add_kem_lesson
 from ecc_content import ECC_SOURCES, add_ecc
 from ecc_reference import add_curve_reference
+from lesson_figure import figures as teaching_figures
 
 PAGES=('index','foundations','symmetric','public-key','hashes','randomness','theory','history','tls','spdm','applied','future','labs','sources')
 NAV={'en':('Overview','Foundations','Symmetric','Public key & signatures','Hash / MAC / KDF','Randomness','Theory','History','TLS','SPDM','Applied crypto','Future','Labs','Sources'),
@@ -140,6 +141,17 @@ Ciphertext     3ad77bb40d7a3660a89ecaf32466ef97'''),['aes','aes-example'])
         for ident, name, title, intro, figures, formula, notes, reference in mode_details(t):
             illustrations = ''.join(original_figure(t, filename, caption) for filename, caption in figures)
             add('aes-'+ident, f'{name} · {title}', intro, illustrations+math(formula)+p(*notes), [reference])
+        xts_keys=teaching_figures(lang,('xts-two-derived-keys',
+            t('One master key, two separated key derivations','一把主密钥，两路按用途派生'),
+            t('Illustrative key-management design for XTS-AES-256: one derivation is labeled for data, the other for tweaks. The labels shown are examples, not part of the XTS wire format or a mandated derivation.',
+              '以 XTS-AES-256 的密钥管理为例：一条派生路径标记为数据用途，另一条标记为 tweak 用途。图中标签只是示例，不是 XTS 格式的一部分，也不是标准强制的派生方案。')))
+        xts_keys+=table([t('Variant','配置'),t('Data key K1','数据密钥 K1'),t('Tweak key K2','Tweak 密钥 K2'),t('Total XTS key material','XTS 总密钥材料')],[
+            ('XTS-AES-128','128 bit','128 bit','256 bit / 32 B'),
+            ('XTS-AES-256','256 bit','256 bit','512 bit / 64 B')])
+        xts_keys+=p(t('K2 encrypts the encoded data-unit number once to obtain the initial tweak; multiplying by α advances that tweak for each block. K1 is the key of the inner AES encryption/decryption for the data. The tweak itself is not a second ciphertext and does not need to be random. Do not use K1=K2. A system that derives both from one managed secret needs a vetted KDF and distinct, unambiguous purposes and context. Two derived 256-bit outputs do not create 512 bits of secret entropy.',
+                      'K2 先对编码后的数据单元编号做一次 AES，得到初始 tweak；此后每块乘 α 推进。K1 用于数据路径内部的 AES 加解密。tweak 本身不是另一份密文，也不需要随机。不要令 K1=K2。若上层系统从一个托管秘密派生两把密钥，应使用经审查的 KDF、明确区分用途，并绑定上下文；两个 256 位输出不会凭空增加到 512 位秘密熵。'))
+        add('xts-key-roles',t('XTS-AES: why one key is not enough','XTS-AES：为什么需要两把密钥'),
+            t('Separate the two AES invocations from any product-specific key-management scheme.','分开看 XTS 内部的两处 AES 与上层系统的密钥管理。'),xts_keys,['xts','hkdf'])
 
         add('aead',t('AEAD authenticates ciphertext and visible context','AEAD 认证密文和可见上下文'),t('Use the mode’s defined nonce and tag requirements.','遵守模式定义的 Nonce 和 Tag 要求。'),math('(ciphertext, tag) = Seal(key, nonce, plaintext, associated_data)\nplaintext or FAIL = Open(key, nonce, ciphertext, tag, associated_data)')+p(t('AES-GCM and ChaCha20-Poly1305 combine encryption with authentication. Associated data is visible but authenticated: a version, tenant, content type or sequence number can be bound to a record. The receiver must supply the same data and reject authentication failure before using plaintext.','AES-GCM 与 ChaCha20-Poly1305 结合加密和认证。关联数据可见但经过认证，可绑定版本、租户、内容类型或序号。接收方必须提供相同关联数据，并在使用明文前拒绝认证失败。')),['gcm','chacha','library'],'aead')
         add('nonces',t('Uniqueness is a lifecycle problem','唯一性是生命周期问题'),t('A random nonce is not a universal solution to restarts and concurrency.','随机 Nonce 不能自动解决重启与并发。'),p(t('For AES-GCM, never reuse a nonce with the same key. A 96-bit nonce is the conventional efficient choice, subject to the specification’s bounds. ChaCha20-Poly1305 also requires uniqueness. Counter allocation must survive concurrent writers, crashes and VM snapshots; random allocation needs a collision budget. Key rotation does not help if old key/nonce state is restored.','AES-GCM 不应在相同密钥下复用 Nonce。96 位 Nonce 是常见的高效选择，但仍受规范上限约束。ChaCha20-Poly1305 也要求唯一性。计数器分配要处理并发、崩溃和 VM 快照；随机分配要计算碰撞预算。恢复旧 key/nonce 状态时，密钥轮换本身也不能解决问题。'))+math('C1 = P1 XOR S\nC2 = P2 XOR S\nC1 XOR C2 = P1 XOR P2  # if the same keystream S is reused')+note(t('Authenticity does not imply replay protection','真实性不等于防重放'),t('An unchanged authenticated record may verify twice. Track protocol sequence or request state separately. XTS disk encryption solves a different problem and does not provide AEAD-style data authentication.','未修改的认证记录可以验证两次。协议序号或请求状态需要另行跟踪。XTS 磁盘加密解决另一类问题，不提供 AEAD 式数据认证。')),['gcm','chacha'])

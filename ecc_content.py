@@ -1,6 +1,7 @@
 """Prime-field curve parameters and models, with a finite-field teaching example."""
 from diagram_core import arrow, flow, frame, node
 from ecc_reference import EXTRA_SOURCES
+from lesson_figure import figures
 
 NIST='https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf'
 ECC_SOURCES={
@@ -46,12 +47,12 @@ def add_ecc(lang,add,p,math,table):
     basics+=math('For G=(5,1), p=17, a=2:\nλ = (3·5²+2)·(2·1)⁻¹ ≡ 13 (mod 17)\nx([2]G) ≡ λ²−2·5 ≡ 6\ny([2]G) ≡ λ(5−6)−1 ≡ 3')
     basics+=p(t('The inverse here is modular: 2⁻¹=9 mod 17. For distinct x coordinates replace the slope by (y₂−y₁)·(x₂−x₁)⁻¹. Opposite points instead add to O, including doubling when y=0. The worked example is mathematical, not an implementation recipe.',
                 '这里求的是模逆，例如模 17 下 2⁻¹=9。若两点的横坐标不同，斜率换成 (y₂−y₁)·(x₂−x₁)⁻¹。若两点互为逆元，则相加为 O；y=0 的点倍点也是这种情况。这里只用于手算，不是实现代码。'))
-    basics+=frame(lang,'viz-ecc-direction',t('The forward operation is easy; the reverse is ECDLP','正向好算，反向是椭圆曲线离散对数'),
-        flow([node(t('Private scalar d','私钥标量 d'),t('Choose a valid scalar for the scheme','按方案选取有效标量')),arrow(t('compute','计算')),
-              node('Q=[d]G',t('Public point from scalar multiplication','标量乘法得到公钥点'),'accent'),arrow(t('reverse?','反推？')),
-              node(t('Given G and Q, recover d','给 G 与 Q，求 d'),t('Easy to try on the tiny example; designed to be hard in real groups.','玩具群可以试出来，真实组需要让反向问题足够难。'))]),
-        t('The security problem is the elliptic-curve discrete logarithm problem. These group operations are shared by many schemes; the equation alone does not define key encoding, key agreement or signature verification.',
-          '反向问题叫椭圆曲线离散对数。很多方案共用这类点运算，但曲线方程本身并未规定密钥如何编码、如何协商或如何验签。'),NIST,'SP 800-186 · §3')
+    basics+='<div id="viz-ecc-direction">'+figures(lang,('ecc-forward-reverse',
+        t('From 7 to (0,6), and back?','从 7 算到 (0,6)，反过来呢？'),
+        t('Read “multiply G” as [d]G, not coordinate multiplication. The reverse is ECDLP: given G and Q, find d modulo the order of G. This tiny group permits exhaustive search; the intended difficulty is in large, carefully selected groups.',
+          '图里的「乘以 G」指 [d]G，并非把两个坐标各乘 d。反向问题叫椭圆曲线离散对数：给 G、Q，求模基点阶的 d。这里群很小，枚举即可；实际曲线才依赖大群中的求解难度。')))+'</div>'
+    basics+=p(t('The binary expansion 7 = 111₂ lets you compute [2]G, [4]G and add the selected terms. This illustrates why the forward cost grows roughly with the number of scalar bits, not with the scalar value. A production implementation must not branch on secret bits just because this toy walkthrough does.',
+                '把 7 写成 111₂，先计算 [2]G、[4]G，再加上二进制中选中的项。正向运算量主要随标量的位数增长，而不是随标量的数值增长。这个手算过程用来说明原理，实际实现不能照搬会泄露秘密位的分支。'))
     add('ecc-basics',t('What is ECC? Start at points and scalar multiplication','什么是 ECC？从点、点加与标量乘法开始'),
         t('Use one small curve for the definitions and the calculation.','用同一条小曲线理解定义和计算。'),basics,['ecc-domain','ecc-sec1'])
     body=p(t('For a short Weierstrass curve over a prime field, read (p, a, b, G, n, h) as two layers. p defines the field; a and b define the equation. G is a base point, n is its order, and h tells how many times that subgroup fits into the whole group.',
@@ -66,14 +67,18 @@ def add_ecc(lang,add,p,math,table):
     body+=frame(lang,'viz-ecc-p-n',t('An ECDSA signature crosses from mod p to mod n','一份 ECDSA 签名如何从模 p 走到模 n'),stripe,
         t('Here d is the private scalar, k a per-message scalar and z the specified hash-to-integer value. This is only the arithmetic skeleton; the standard defines nonce generation, exclusions and encoding.',
           'd 是私钥标量，k 是每条消息的标量，z 按规范由摘要换算。这里只画运算骨架；生成 k、异常值和编码以规范为准。'),ECC_SOURCES['ecc-dss'][2],'FIPS 186-5')
+    body+=figures(lang,('ecc-two-engines',t('The same accelerator can need two reduction paths','一个 ECC 加速器也可能有两套约减路径'),
+        t('This is one possible organization, not a dedicated hardware requirement. A multiplier can be shared, but the reduction constant belongs to the current operation. For example, 20≡3 modulo p=17 as a field element; [20]G=[1]G with n=19.',
+          '这是一个可能的实现结构，不要求硬件必须有两个引擎。乘法器可共享，约减参数却取决于当前操作：例如 20 作域元素在 p=17 下余 3，但基点阶 n=19，所以 [20]G=[1]G。')))
     add('ecc-parameters',t('Elliptic curves: two moduli, two jobs','椭圆曲线：模 p 与模 n 各管什么'),
         t('A coordinate wraps in the field; a scalar wraps at the period of the base point.','坐标在有限域里取模，标量按基点的周期取模。'),body,['ecc-domain','ecc-dss'])
     body=p(t('P-521 (secp521r1) has a 521-bit field prime p=2⁵²¹−1. The name denotes the field width, not the signature size or the security level. A 512-bit prime field is perfectly possible (RFC 5639’s brainpoolP512r1 is an example); what is impossible is using the specific 2⁵¹²−1 as a prime, since it factors into (2²⁵⁶−1)(2²⁵⁶+1).',
              'P-521（secp521r1）的域模数 p=2⁵²¹−1，恰好是 521 位。名称指域位宽，不是签名长度，也不是安全强度。512 位素数域完全可以构造，RFC 5639 的 brainpoolP512r1 就是例子；不能直接选 2⁵¹²−1，因为它等于 (2²⁵⁶−1)(2²⁵⁶+1)，不是素数。'))
-    body+=frame(lang,'viz-p521-fold',t('A Mersenne prime lets the high half fold into the low half','梅森素数让高位可以折回低位'),
-        flow([node('x = Hi·2⁵²¹ + Lo',t('Split the product at bit 521','把乘积在 521 位处拆开')),arrow(),node('2⁵²¹ ≡ 1 (mod p)',t('Replace the power of two by one','把高位的权重换成 1'),'accent'),arrow(),node('x mod p = (Hi+Lo) mod p',t('Reduce the smaller sum','对较小的和作最终约减'))]),
-        t('Try the same idea at p=31: 123 = 3·32+27, so its remainder is 30. This shortcut uses the shape of p, not just its width. P-521’s order n is a different prime and does not have this Mersenne form.',
-          '用 p=31 手算同样的过程：123=3·32+27，余数是 30。这个技巧依赖 p 的具体形状，不只是位宽；P-521 的基点阶 n 是另一素数，不能套用同样的梅森约减。'),NIST+'#page=65','SP 800-186 · Appendix G')
+    body+='<div id="viz-p521-fold">'+figures(lang,('p521-fold-original',
+        t('Split at bit 521, then add the two parts','在第 521 位拆开，再把高低两部分相加'),
+        t('For a product of two reduced field elements, both parts fit in 521 bits. Since 2⁵²¹≡1 mod p, substitute 1 for that weight; reduce H+L to the canonical range. This shortcut does not apply to the different modulus n.',
+          '两个已约减域元素的乘积可拆成两段，每段最多 521 位。因为 2⁵²¹≡1 (mod p)，高位权重可换成 1，再把 H+L 归到规范取值范围。另一个模数 n 不能套用这个技巧。')))+'</div>'
+    body+=math('x = H·2⁵²¹ + L ≡ H + L (mod p)\nSmaller example: 126 = 3·32 + 30 ≡ 3 + 30 ≡ 2 (mod 31)')
     body+=p(t('P-256 follows the same naming convention: its field prime is 2²⁵⁶−2²²⁴+2¹⁹²+2⁹⁶−1. This sparse form also supports fast reduction, but by a different identity from the single fold used for P-521.',
             'P-256 的命名同理：域素数为 2²⁵⁶−2²²⁴+2¹⁹²+2⁹⁶−1；这种稀疏形式也有利于快速约减，但用的不是 P-521 的单项折叠恒等式。'))
     body+=table([t('Curve','曲线'),t('Field bits / order bits','p 位数／n 位数'),t('Fixed scalar (B)','定长私钥标量 (B)'),t('SEC 1 compressed / uncompressed (B)','SEC 1 压缩／非压缩公钥 (B)'),t('NIST classical strength','NIST 经典强度')],[
@@ -84,7 +89,13 @@ def add_ecc(lang,add,p,math,table):
              'P-521 的每个坐标使用 66 字节，首字节的高 7 位不使用。SEC 1 压缩点是前缀加 x，非压缩点是前缀加 x 和 y。这里是裸编码长度，不是 PEM／DER 容器或签名的大小。256 位是 NIST 给这条曲线的经典强度，不代表抗量子。'))
     add('p521',t('Why P-521, not P-512?','为什么叫 P-521，而不是 P-512？'),
         t('521 describes the field; 66 bytes describes a raw scalar encoding; 256 bits describes a strength class.','521 是域位宽，66 字节是裸标量编码长度，256 位是安全强度档位。'),body,['ecc-domain','ecc-sec1','ecc-brainpool'])
-    body=table([t('Model','曲线形式'),t('Equation over a prime field','素数域上的方程'),t('Examples and use','例子与用途')],[
+    body=figures(lang,('ecc-weierstrass-short',t('“Short” removes terms, not bits','「短形式」少的是项，不是位'),
+        t('In characteristic other than 2 and 3, completing the square removes the xy and y terms. Shifting x removes the quadratic term. The resulting two coefficients describe the curve in the new coordinates.',
+          '在特征不是 2 或 3 的域上，先配平方去掉 xy 项和 y 项，再平移 x 去掉二次项。得到的两个系数是在新坐标下描述曲线。')),
+        ('ecc-map-models',t('Three equations, different conditions for conversion','三种方程，转换有条件'),
+        t('The arrows are changes of coordinates when the relevant conditions hold. They are not conversions between public-key byte strings, and not every curve has every form over the original field.',
+          '箭头表示满足条件时的坐标变换，不是直接把一种公钥字节串转成另一种。不是每条曲线都能在原来的域上换成所有形式。')))
+    body+=table([t('Model','曲线形式'),t('Equation over a prime field','素数域上的方程'),t('Examples and use','例子与用途')],[
         ('Short Weierstrass','y² = x³ + ax + b',t('P-256, P-384, P-521; secp256k1 is a different curve with a=0, b=7.','P-256、P-384、P-521；secp256k1 是另一条曲线，a=0、b=7。')),
         ('Montgomery','By² = x³ + Ax² + x',t('Curve25519 underlies X25519 key agreement; the ladder computes with the u-coordinate.','Curve25519 用于 X25519 密钥协商；梯形算法只跟踪 u 坐标。')),
         ('Twisted Edwards','ax² + y² = 1 + dx²y²',t('edwards25519 underlies Ed25519 signatures; complete addition formulas are available for these parameters.','edwards25519 用于 Ed25519 签名，这组参数可使用完备点加公式。'))])

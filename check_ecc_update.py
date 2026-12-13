@@ -33,7 +33,8 @@ for suffix in ('','.zh'):
     body=(root/f'public-key{suffix}.html').read_text()
     for anchor in ('ecc-basics','ecc-parameters','p521','ecc-models','ecc-curve-table','viz-ecc-direction','viz-ecc-toy','viz-ecc-p-n','viz-p521-fold'):
         assert body.count(f'id="{anchor}"')==1
-        assert (f'aria-labelledby="{anchor}-title"' if anchor.startswith('viz-') else f'href="#{anchor}"') in body
+        if anchor not in ('viz-ecc-direction','viz-p521-fold'):
+            assert (f'aria-labelledby="{anchor}-title"' if anchor.startswith('viz-') else f'href="#{anchor}"') in body
     assert all(text in body for text in ('2⁵²¹−1','67 / 133','edwards25519','4a³+27b²','FIPS 186-5'))
     for row in CURVES:
         anchor=slug(row['name']); values=f'{anchor}-values'

@@ -1,5 +1,6 @@
 """Local bilingual figures and worked examples for the hashing chapter."""
 from html import escape
+from lesson_figure import figures
 from hashlib import sha256
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -130,6 +131,23 @@ def add_hash_lessons(lang, sources, add, p, math, code, table, note):
          t('The 1,344 bits not returned by SHA3-256 are not “1,344 bits of security.” Output length, idealized capacity bounds, the concrete permutation and the attack goal all matter. As an ideal classical comparison, a 256-bit digest has collision work around 2¹²⁸ and preimage work around 2²⁵⁶; neither describes AES key size or proves security for every usage. Compare full algorithms under the same goal, not SHA-256’s 64 compression rounds to Keccak’s 24 permutation rounds.',
            'SHA3-256 未返回的 1,344 位不是“1,344 位安全强度”。输出长度、理想容量界、具体置换及攻击目标都会影响结论。按理想经典模型，256 位摘要的碰撞工作量约 2¹²⁸，原像约 2²⁵⁶；这既不是 AES 密钥位数，也不是对一切用法的安全证明。应对齐目标并比较完整算法，不能把 SHA-256 压缩的 64 轮与 Keccak 置换的 24 轮直接比较。')),
       ['sha2','sha3','hmac','sha3-tools','keccak'])
+    compare=figures(lang,
+        ('hash-any-collision',t('Collision: choose both messages','碰撞：两条消息都可以挑'),
+         t('For an ideal 256-bit digest, any distinct pair will do. In the BHT-style quantum query model, the generic collision cost scales as 2^(256/3), about 2^85.3.',
+           '对理想 256 位摘要，任意两条不同消息撞出同一摘要就算成功。在 BHT 一类量子查询模型里，通用碰撞成本约为 2^(256/3)，即 2^85.3。')),
+        ('hash-fixed-message',t('Second preimage: keep the first message fixed','第二原像：第一条消息已固定'),
+         t('If an attacker must match the digest of an existing message, finding an arbitrary pair elsewhere does not help. Generic Grover search for a fixed 256-bit target scales as about 2^128 queries; the same exponent applies to generic preimage search for a fixed digest.',
+           '若必须匹配现有消息的摘要，在其他地方找到一对碰撞没有用。对固定的 256 位目标，通用 Grover 搜索约需 2^128 次查询；只给定摘要去找原像，也属于固定目标搜索。')))
+    compare+=p(t(
+        'Why a cube root for collisions? In a simplified BHT-style argument, store S distinct sample digests. A new hash hits one with probability roughly S/2ⁿ. Searching outside the sample costs roughly √(2ⁿ/S) quantum queries when table membership is implemented coherently. Balancing this with the S initial queries gives S≈2^(n/3). The lookup circuit, memory, error correction and cost of evaluating the hash are not included in that exponent.',
+        '为什么碰撞是立方根？用简化的 BHT 思路，先存 S 个不同的样本摘要；新输入命中表中任一个摘要的概率约为 S/2ⁿ。若能相干地实现查表，用 Grover 在样本外搜索，约需 √(2ⁿ/S) 次量子查询。与前面 S 次查询平衡，得到 S≈2^(n/3)。这个指数不含查表电路、存储、纠错和单次哈希的具体开销。'))
+    compare+=p(t(
+        'A sponge’s capacity helps control security bounds and prevents the classic full-state continuation used in length extension. It does not remove generic search against a public n-bit output. Replacing SHA-256 with SHA3-256 does not change these output-length exponents; replacing it with a longer digest changes the generic output bound but not necessarily the whole construction’s strength. For PQC, use the primitive, parameters and truncation specified by the scheme rather than swapping in a longer hash.',
+        '海绵的 capacity 影响安全界，也让攻击者无法用经典长度扩展所需的方式从公开摘要续算完整状态；但公开的 n 位输出还是可以被通用搜索。SHA-256 换成 SHA3-256，不会改变由输出位宽决定的这些指数；输出变长虽可改变通用上界，却不一定提高整个构造的强度。PQC 应沿用方案规定的原语、参数和截断方式，不能随手换成长摘要。'))
+    compare+=f'<p class="references"><a href="https://arxiv.org/abs/quant-ph/9705002">{t("BHT collision search","BHT 碰撞搜索")}</a> · <a href="https://shundazhang.github.io/quantum-pqc-atlas/quantum-guide{".zh" if lang=="zh" else ""}.html#grover-aes-hash">{t("Grover and fixed targets","Grover 与固定目标")}</a></p>'
+    add('quantum-hash-goals',t('Quantum cost depends on what the attacker is allowed to choose','抗量子哈希：先分清攻击者能选什么'),
+        t('Keep collision, second preimage, and preimage separate before comparing SHA-2 and SHA-3.',
+          '比较 SHA-2 与 SHA-3 前，先区分碰撞、第二原像和原像。'),compare,['sha2','sha3','keccak'])
     root,proof=ct_values()
     add('merkle-tree',t('A Merkle tree organizes records; it is not a hash core','Merkle 树组织数据，不是哈希计算核心'),
       t('A root commits to ordered records. An inclusion proof only carries the siblings needed to rebuild that root.',
