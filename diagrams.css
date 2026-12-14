@@ -88,3 +88,20 @@
 .lesson-art figcaption{color:#24394d;font-size:.94rem;line-height:1.6}
 .lesson-art figcaption p{margin:.3rem 0 0;color:inherit;font-size:inherit}
 @media(max-width:640px){.lesson-art-pair{grid-template-columns:minmax(0,1fr)}}
+
+/* ECC selection: scalable textbook figures and contained comparison tables. */
+#ecc-security h3[id]{scroll-margin-top:8rem;margin-top:2.6rem}
+#ecc-security .jump-links{display:flex;flex-wrap:wrap;gap:.5rem}
+#ecc-security pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+#ecc-security pre code{white-space:inherit}
+#ecc-security .table-wrap{max-width:100%;overflow-x:auto}
+.ecc-shape{display:block;margin:.35rem auto 0;width:min(100%,200px);height:auto}
+.ecc-twist-fork{display:grid;justify-items:center;margin:0 0 .45rem}
+.ecc-twist-fork img{width:min(100%,390px);height:auto}
+.ecc-cosets,.ecc-order-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.ecc-cosets .viz-node{padding:.65rem}
+.ecc-order-tiles{grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0}
+.ecc-order-tiles div{border:1px solid #b9cdca;border-radius:.7rem;background:#f9fcfb;padding:.8rem;min-width:0}
+.ecc-order-tiles small{display:block}
+.ecc-count-rows summary{cursor:pointer}
+@media(max-width:640px){.ecc-cosets{grid-template-columns:repeat(2,minmax(0,1fr))}.ecc-order-tiles{grid-template-columns:1fr}.ecc-twist-fork img{display:none}}
